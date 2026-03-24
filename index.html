@@ -3,923 +3,535 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>OTA Release Planner — Fleet Command</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<title>Fleet Firmware Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0a0c0f;
-  --bg2:#0f1218;
-  --bg3:#141820;
-  --bg4:#1a2030;
-  --border:#232b38;
-  --border2:#2d3748;
-  --text:#e2e8f0;
-  --text2:#8899aa;
-  --text3:#556070;
-  --accent:#00d4aa;
-  --accent2:#0099ff;
-  --warn:#f59e0b;
-  --danger:#ef4444;
-  --success:#22c55e;
-  --purple:#a78bfa;
-  --mono:'IBM Plex Mono',monospace;
-  --sans:'IBM Plex Sans',sans-serif;
+  --white:#ffffff;
+  --bg:#FAFAF9;
+  --bg2:#F5F4F2;
+  --border:#E7E5E4;
+  --border2:#D6D3D1;
+  --text:#0F0F0E;
+  --text2:#57534E;
+  --text3:#A8A29E;
+  --blue:#2563EB;
+  --blue-light:#EFF6FF;
+  --blue-mid:#BFDBFE;
+  --green:#16A34A;
+  --green-light:#F0FDF4;
+  --amber:#D97706;
+  --amber-light:#FFFBEB;
+  --red:#DC2626;
+  --red-light:#FEF2F2;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --radius:8px;
+  --radius-sm:6px;
+  --mono:'Geist Mono',monospace;
+  --sans:'Geist',sans-serif;
 }
-body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:232px 1fr;grid-template-rows:52px 1fr;min-height:100vh}
 
-/* SCANLINE TEXTURE */
-body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:1000}
+/* TOPBAR */
+.topbar{grid-column:1/-1;background:var(--white);border-bottom:1px solid var(--border);padding:0 0 0 0;height:52px;display:flex;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;width:232px;border-right:1px solid var(--border);height:100%;padding:0 20px}
+.brand-mark{width:22px;height:22px;background:var(--text);border-radius:5px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px}
+.brand-mark span{background:white;border-radius:1px}
+.brand-name{font-size:14px;font-weight:600;letter-spacing:-0.2px}
+.topbar-body{flex:1;display:flex;align-items:center;gap:0;padding:0 24px}
+.topbar-stat{font-size:13px;color:var(--text2)}
+.topbar-stat strong{color:var(--text);font-weight:500}
+.sep{width:1px;height:12px;background:var(--border2);margin:0 14px}
+.status-badge{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--green);background:var(--green-light);border:1px solid #BBF7D0;padding:3px 10px;border-radius:20px;margin-left:auto}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--green)}
 
-/* LAYOUT */
-.shell{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;min-height:100vh}
-header{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:100}
-.logo{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);letter-spacing:2px;text-transform:uppercase}
-.logo span{color:var(--text2);font-weight:400}
-.header-badge{font-family:var(--mono);font-size:10px;background:rgba(0,212,170,0.1);color:var(--accent);border:1px solid rgba(0,212,170,0.3);padding:3px 8px;border-radius:2px;letter-spacing:1px}
-.header-right{margin-left:auto;display:flex;align-items:center;gap:16px}
-.live-dot{width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{opacity:0.7;box-shadow:0 0 0 4px rgba(34,197,94,0)}}
-.header-stat{font-family:var(--mono);font-size:11px;color:var(--text2)}
-.header-stat strong{color:var(--text);font-weight:600}
+/* SIDEBAR */
+.sidebar{background:var(--white);border-right:1px solid var(--border);padding:16px 10px;display:flex;flex-direction:column;gap:1px}
+.nav-group{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:0.5px;text-transform:uppercase;padding:10px 10px 4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);font-size:13px;color:var(--text2);cursor:pointer;transition:all 0.1s;user-select:none}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--bg2);color:var(--text);font-weight:500}
+.nav-pip{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background 0.1s}
+.nav-item.active .nav-pip{background:var(--blue)}
+.nav-badge{margin-left:auto;font-size:11px;font-family:var(--mono);padding:1px 6px;border-radius:4px;background:var(--bg2);color:var(--text3)}
+.nav-badge.lit{background:var(--blue-light);color:var(--blue)}
+.nav-div{height:1px;background:var(--border);margin:8px 0}
 
-nav{background:var(--bg2);border-right:1px solid var(--border);padding:24px 0;display:flex;flex-direction:column;gap:2px}
-.nav-section{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;padding:8px 20px 4px;text-transform:uppercase}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--text2);cursor:pointer;transition:all 0.15s;border-left:2px solid transparent;font-family:var(--mono)}
-.nav-item:hover{color:var(--text);background:var(--bg3)}
-.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,170,0.05)}
-.nav-icon{font-size:14px;width:16px;text-align:center}
-.nav-badge{margin-left:auto;font-size:10px;background:var(--bg4);color:var(--text3);padding:1px 6px;border-radius:2px}
-.nav-badge.alert{background:rgba(239,68,68,0.15);color:var(--danger)}
+/* MAIN */
+main{background:var(--bg);overflow-y:auto}
+.view{display:none;padding:36px 40px;animation:fadeIn 0.15s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:28px}
+.ph-title{font-size:20px;font-weight:600;letter-spacing:-0.3px;margin-bottom:3px}
+.ph-sub{font-size:13px;color:var(--text2)}
 
-main{background:var(--bg);overflow-y:auto;padding:32px}
+/* STAT GRID */
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:28px}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow)}
+.sc-label{font-size:11px;font-weight:500;color:var(--text3);margin-bottom:7px;letter-spacing:0.2px}
+.sc-val{font-size:24px;font-weight:600;letter-spacing:-0.4px;line-height:1;margin-bottom:3px}
+.sc-sub{font-size:12px;color:var(--text2)}
+.cv-blue{color:var(--blue)}.cv-green{color:var(--green)}.cv-amber{color:var(--amber)}.cv-red{color:var(--red)}
 
-/* VIEWS */
-.view{display:none}.view.active{display:block}
+/* REGION */
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
+.rc{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.rc-name{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:9px}
+.rc-track{height:3px;background:var(--bg2);border-radius:2px;margin-bottom:7px;overflow:hidden}
+.rc-fill{height:100%;background:var(--blue);border-radius:2px;transition:width 0.7s ease}
+.rc-meta{font-size:12px;color:var(--text3);display:flex;gap:10px}
+.rc-meta b{color:var(--text2);font-weight:500}
 
-/* SECTION HEADER */
-.view-header{margin-bottom:28px}
-.view-title{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px}
-.view-sub{font-size:13px;color:var(--text2)}
-
-/* STAT CARDS */
-.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px}
-.stat-card{background:var(--bg2);border:1px solid var(--border);padding:16px 18px;position:relative;overflow:hidden}
-.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.stat-card.green::after{background:var(--success)}
-.stat-card.warn::after{background:var(--warn)}
-.stat-card.danger::after{background:var(--danger)}
-.stat-card.blue::after{background:var(--accent2)}
-.stat-card.purple::after{background:var(--purple)}
-.stat-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
-.stat-val{font-family:var(--mono);font-size:28px;font-weight:600;color:var(--text);line-height:1}
-.stat-sub{font-size:11px;color:var(--text2);margin-top:6px}
-
-/* FLEET TABLE */
-.table-wrap{background:var(--bg2);border:1px solid var(--border);overflow:hidden;margin-bottom:28px}
-.table-toolbar{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
-.table-title{font-family:var(--mono);font-size:12px;color:var(--text);font-weight:600;letter-spacing:1px}
-.search-box{margin-left:auto;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:12px;padding:6px 10px;width:200px;outline:none}
-.search-box:focus{border-color:var(--accent)}
-.filter-btn{font-family:var(--mono);font-size:11px;padding:5px 10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all 0.15s}
-.filter-btn:hover,.filter-btn.active{border-color:var(--accent);color:var(--accent)}
+/* TABLE */
+.tc{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.th{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.th-title{font-size:13px;font-weight:600;flex:1}
+.fp{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all 0.1s}
+.fp:hover{color:var(--text);border-color:var(--border2)}
+.fp.active{background:var(--text);color:var(--white);border-color:var(--text)}
+.si{font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:var(--sans);outline:none;width:170px;margin-left:auto}
+.si:focus{border-color:var(--blue);background:var(--white)}
+.si::placeholder{color:var(--text3)}
 table{width:100%;border-collapse:collapse}
-th{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3)}
-td{font-family:var(--mono);font-size:12px;color:var(--text2);padding:10px 16px;border-bottom:1px solid var(--border)}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(255,255,255,0.02);color:var(--text)}
-.td-id{color:var(--accent2);font-weight:500}
-.badge{display:inline-block;font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:2px;letter-spacing:0.5px}
-.badge-ok{background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.2)}
-.badge-warn{background:rgba(245,158,11,0.12);color:var(--warn);border:1px solid rgba(245,158,11,0.2)}
-.badge-danger{background:rgba(239,68,68,0.12);color:var(--danger);border:1px solid rgba(239,68,68,0.2)}
-.badge-info{background:rgba(0,153,255,0.12);color:var(--accent2);border:1px solid rgba(0,153,255,0.2)}
-.badge-purple{background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.2)}
-.sig-bar{display:flex;gap:2px;align-items:flex-end;height:14px}
-.sig-seg{width:4px;background:var(--border2);border-radius:1px}
-.sig-seg.on{background:var(--success)}
-.sig-seg.warn-on{background:var(--warn)}
-.table-footer{padding:10px 18px;border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--text3)}
+thead th{font-size:11px;font-weight:500;color:var(--text3);text-align:left;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg);letter-spacing:0.3px;text-transform:uppercase;white-space:nowrap}
+tbody td{font-size:13px;color:var(--text2);padding:9px 14px;border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFAF9;color:var(--text)}
+.tid{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--blue)}
+.chip{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 7px;border-radius:4px;font-family:var(--mono);white-space:nowrap}
+.c-green{background:var(--green-light);color:var(--green)}
+.c-amber{background:var(--amber-light);color:var(--amber)}
+.c-red{background:var(--red-light);color:var(--red)}
+.c-blue{background:var(--blue-light);color:var(--blue)}
+.c-gray{background:var(--bg2);color:var(--text2)}
+.bat{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-family:var(--mono)}
+.bat-t{width:28px;height:5px;background:var(--bg2);border-radius:2px;overflow:hidden}
+.bat-f{height:100%;border-radius:2px}
+.tf{padding:9px 14px;font-size:12px;color:var(--text3);border-top:1px solid var(--border)}
 
-/* REGION MAP */
-.region-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
-.region-card{background:var(--bg2);border:1px solid var(--border);padding:16px}
-.region-name{font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:1px;margin-bottom:12px;text-transform:uppercase}
-.region-bar-wrap{height:6px;background:var(--bg4);border-radius:1px;margin-bottom:6px;overflow:hidden}
-.region-bar{height:100%;background:var(--accent);border-radius:1px;transition:width 0.6s ease}
-.region-stats{display:flex;gap:12px;font-family:var(--mono);font-size:10px;color:var(--text3)}
-.region-stats span{color:var(--text2)}
-
-/* UPLOAD VIEW */
-.upload-zone{border:1px dashed var(--border2);background:var(--bg2);padding:48px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:24px}
-.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(0,212,170,0.04)}
-.upload-icon{font-size:32px;margin-bottom:12px;opacity:0.5}
-.upload-label{font-family:var(--mono);font-size:13px;color:var(--text2);margin-bottom:6px}
-.upload-sub{font-size:12px;color:var(--text3)}
-.upload-btn{display:inline-block;margin-top:16px;font-family:var(--mono);font-size:12px;background:rgba(0,212,170,0.1);color:var(--accent);border:1px solid rgba(0,212,170,0.3);padding:8px 20px;cursor:pointer;letter-spacing:1px;transition:all 0.15s}
-.upload-btn:hover{background:rgba(0,212,170,0.2)}
+/* PLAN VIEW */
+.upload-box{background:var(--white);border:1.5px dashed var(--border2);border-radius:var(--radius);padding:40px;text-align:center;cursor:pointer;transition:all 0.15s;margin-bottom:18px}
+.upload-box:hover,.upload-box.drag{border-color:var(--blue);background:var(--blue-light)}
+.ub-icon{font-size:24px;opacity:0.3;margin-bottom:10px}
+.ub-title{font-size:14px;font-weight:500;margin-bottom:3px}
+.ub-sub{font-size:13px;color:var(--text2);margin-bottom:14px}
+.ub-btn{display:inline-block;font-size:13px;font-weight:500;background:var(--text);color:var(--white);padding:7px 14px;border-radius:var(--radius-sm)}
 #csv-input{display:none}
-.target-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:24px}
-.field-wrap{display:flex;flex-direction:column;gap:6px}
-.field-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
-.field-input{background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 12px;outline:none;width:180px}
-.field-input:focus{border-color:var(--accent)}
-.run-btn{font-family:var(--mono);font-size:12px;background:var(--accent);color:#000;border:none;padding:9px 24px;cursor:pointer;font-weight:600;letter-spacing:1px;transition:all 0.15s}
-.run-btn:hover{background:#00ffcc}
-.run-btn:disabled{background:var(--bg4);color:var(--text3);cursor:not-allowed}
-.demo-btn{font-family:var(--mono);font-size:12px;background:transparent;color:var(--accent2);border:1px solid rgba(0,153,255,0.3);padding:9px 20px;cursor:pointer;letter-spacing:1px;transition:all 0.15s}
-.demo-btn:hover{background:rgba(0,153,255,0.1)}
-.csv-format{background:var(--bg2);border:1px solid var(--border);padding:20px 24px;font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.8}
-.csv-format .comment{color:var(--text3)}
-.csv-format .key{color:var(--accent2)}
-.csv-format .val{color:var(--success)}
+.cr{display:flex;gap:8px;align-items:flex-end;margin-bottom:20px}
+.fl{display:flex;flex-direction:column;gap:5px}
+.fl-label{font-size:12px;font-weight:500;color:var(--text2)}
+.fl-input{font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);color:var(--text);font-family:var(--sans);outline:none;width:155px}
+.fl-input:focus{border-color:var(--blue)}
+.btn-p{font-size:13px;font-weight:500;background:var(--text);color:var(--white);border:none;padding:8px 16px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--sans);transition:opacity 0.1s}
+.btn-p:hover{opacity:0.82}
+.btn-p:disabled{opacity:0.3;cursor:not-allowed}
+.btn-s{font-size:13px;font-weight:500;background:var(--white);color:var(--text);border:1px solid var(--border);padding:8px 16px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--sans);transition:all 0.1s}
+.btn-s:hover{border-color:var(--border2);background:var(--bg)}
+.schema{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-family:var(--mono);font-size:12px;color:var(--text2);line-height:1.9}
+.schema .cm{color:var(--text3)}
+.schema .k{color:var(--blue)}
 
-/* PLAN OUTPUT */
-.plan-output{display:none}
-.plan-output.visible{display:block}
-.plan-header{background:var(--bg2);border:1px solid var(--border);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:24px}
-.plan-fw{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--accent)}
-.plan-meta{font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.8}
-.plan-meta strong{color:var(--text2)}
-.plan-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.warnings-box{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.25);padding:14px 18px;margin-bottom:16px}
-.warnings-title{font-family:var(--mono);font-size:10px;color:var(--warn);letter-spacing:2px;margin-bottom:8px}
-.warning-item{font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:4px}
-.warning-item::before{content:'▲  ';color:var(--warn)}
-.cohorts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
-.cohort-card{background:var(--bg2);border:1px solid var(--border);padding:18px 20px}
-.cohort-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.cohort-stage-badge{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:2px;letter-spacing:1px;font-weight:600}
-.stage-canary{background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid rgba(245,158,11,0.3)}
-.stage-early{background:rgba(0,153,255,0.15);color:var(--accent2);border:1px solid rgba(0,153,255,0.3)}
-.stage-general{background:rgba(167,139,250,0.15);color:var(--purple);border:1px solid rgba(167,139,250,0.3)}
-.stage-full{background:rgba(34,197,94,0.15);color:var(--success);border:1px solid rgba(34,197,94,0.3)}
-.cohort-count{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--text)}
-.cohort-count-label{font-size:11px;color:var(--text3)}
-.cohort-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.cohort-info-item{font-family:var(--mono);font-size:11px}
-.cil{color:var(--text3)}
-.civ{color:var(--text2)}
-.cohort-devices{font-family:var(--mono);font-size:10px;color:var(--text3);line-height:1.8;background:var(--bg3);padding:8px 10px;max-height:80px;overflow-y:auto}
-.cohort-devices .dev-id{color:var(--accent2);margin-right:6px}
-.cohort-note{font-family:var(--mono);font-size:11px;color:var(--warn);margin-top:10px;padding-top:10px;border-top:1px solid rgba(245,158,11,0.2)}
-.cohort-wait{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:8px}
-.export-row{display:flex;gap:10px;margin-bottom:16px}
-.export-btn{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px solid var(--border2);color:var(--text2);padding:7px 14px;cursor:pointer;letter-spacing:1px;transition:all 0.15s}
-.export-btn:hover{border-color:var(--accent);color:var(--accent)}
+/* PLAN RESULT */
+.pr{display:none;margin-top:24px}
+.pr.show{display:block}
+.plan-top{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.plan-ver{font-size:26px;font-weight:600;letter-spacing:-0.4px}
+.plan-ver em{font-size:13px;font-weight:400;color:var(--text2);font-style:normal;margin-right:4px}
+.plan-mg{display:grid;grid-template-columns:repeat(3,auto);gap:3px 20px;font-size:13px;color:var(--text2)}
+.plan-mg b{color:var(--text);font-weight:500}
+.plan-est{margin-left:auto;font-size:13px;color:var(--text2);text-align:right}
+.plan-est b{display:block;font-size:14px;color:var(--text);font-weight:600;margin-top:2px}
+.warn-box{background:var(--amber-light);border:1px solid #FDE68A;border-radius:var(--radius);padding:12px 16px;margin-bottom:12px}
+.warn-box-title{font-size:11px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px}
+.warn-box-item{font-size:13px;color:#92400E;margin-bottom:2px}
+.cohort-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.cc{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.cs{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:3px 7px;border-radius:4px}
+.cs-canary{background:var(--amber-light);color:var(--amber)}
+.cs-early{background:var(--blue-light);color:var(--blue)}
+.cs-general{background:#F3E8FF;color:#7C3AED}
+.cs-full{background:var(--green-light);color:var(--green)}
+.cc-num{text-align:right}
+.cc-n{font-size:26px;font-weight:600;letter-spacing:-0.4px;line-height:1}
+.cc-nl{font-size:12px;color:var(--text2)}
+.cc-tbl{width:100%;font-size:12px;border-collapse:collapse;margin-bottom:10px}
+.cc-tbl td{padding:3px 0;color:var(--text2);vertical-align:top}
+.cc-tbl td:first-child{color:var(--text3);width:100px;font-weight:500}
+.cc-devs{font-family:var(--mono);font-size:11px;color:var(--text3);background:var(--bg);border-radius:var(--radius-sm);padding:7px 9px;line-height:1.9;max-height:72px;overflow-y:auto}
+.cc-devs .did{color:var(--blue)}
+.cc-note{font-size:12px;color:var(--amber);margin-top:9px;padding-top:9px;border-top:1px solid #FDE68A}
+.ar{display:flex;gap:7px;margin-bottom:24px}
+.btn-o{font-size:12px;font-weight:500;background:var(--white);color:var(--text2);border:1px solid var(--border);padding:6px 12px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--sans);transition:all 0.1s}
+.btn-o:hover{color:var(--text);border-color:var(--border2)}
 
 /* SIMULATOR */
-.sim-setup{background:var(--bg2);border:1px solid var(--border);padding:24px;margin-bottom:24px}
-.sim-title{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:600;margin-bottom:16px;letter-spacing:1px}
-.sim-config{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
-.sim-run-btn{font-family:var(--mono);font-size:12px;background:var(--accent);color:#000;border:none;padding:9px 24px;cursor:pointer;font-weight:600;letter-spacing:1px}
-.sim-run-btn:hover{background:#00ffcc}
-.sim-stage-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:24px;border:1px solid var(--border);overflow:hidden}
-.sim-stage{padding:16px;background:var(--bg2);cursor:pointer;transition:all 0.15s;border-right:1px solid var(--border);text-align:center;position:relative}
-.sim-stage:last-child{border-right:none}
-.sim-stage.done{background:rgba(34,197,94,0.05)}
-.sim-stage.active-stage{background:rgba(0,212,170,0.08)}
-.sim-stage.active-stage::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent)}
-.sim-stage.locked{opacity:0.4}
-.sim-stage-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
-.sim-stage-pct{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--text);line-height:1}
-.sim-stage-count{font-size:11px;color:var(--text3);margin-top:4px}
-.sim-stage-status{font-family:var(--mono);font-size:10px;margin-top:8px}
-.status-pending{color:var(--text3)}
-.status-active{color:var(--accent);animation:blink 1.5s infinite}
-.status-done{color:var(--success)}
-.status-blocked{color:var(--danger)}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
+.sim-conf{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:20px;box-shadow:var(--shadow)}
+.sim-conf-title{font-size:13px;font-weight:600;margin-bottom:14px}
+.sim-conf-row{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.sim-stages{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--white);box-shadow:var(--shadow);margin-bottom:18px}
+.ss{padding:16px 14px;text-align:center;border-right:1px solid var(--border);position:relative;transition:background 0.2s}
+.ss:last-child{border-right:none}
+.ss.sd{background:var(--green-light)}
+.ss.sa{background:var(--blue-light)}
+.ss.sa::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--blue)}
+.ss.sl{opacity:0.4}
+.ss.sf{background:var(--red-light)}
+.ss-lbl{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:5px}
+.ss-pct{font-size:20px;font-weight:600;letter-spacing:-0.4px;line-height:1;margin-bottom:2px}
+.ss-cnt{font-size:12px;color:var(--text2);margin-bottom:7px}
+.ss-st{font-size:11px;font-weight:500}
+.st-p{color:var(--text3)}.st-a{color:var(--blue)}.st-d{color:var(--green)}.st-f{color:var(--red)}
+.sim-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.sp-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:14px}
+.sim-m{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sm{text-align:center;padding:11px;background:var(--bg);border-radius:var(--radius-sm)}
+.sm-v{font-size:20px;font-weight:600;letter-spacing:-0.3px;line-height:1;margin-bottom:2px}
+.sm-l{font-size:11px;color:var(--text3);font-weight:500}
+.prog{height:4px;background:var(--bg2);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.prog-f{height:100%;background:var(--blue);border-radius:2px;transition:width 0.9s ease}
+.rb-alert{background:var(--red-light);border:1px solid #FECACA;border-radius:var(--radius-sm);padding:11px 13px;font-size:13px;color:var(--red);font-weight:500;display:none;margin-bottom:12px}
+.rb-alert.show{display:block}
+.sim-log{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;height:144px;overflow-y:auto;font-family:var(--mono);font-size:11px;line-height:1.9;margin-bottom:14px}
+.lt{color:var(--text3)}.li{color:var(--text2)}.lo{color:var(--green)}.lw{color:var(--amber)}.le{color:var(--red)}
+.sim-acts{display:flex;gap:7px}
+.btn-d{font-size:13px;font-weight:500;background:var(--white);color:var(--red);border:1px solid #FECACA;padding:7px 14px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--sans);transition:all 0.1s}
+.btn-d:hover{background:var(--red-light)}
+.btn-d:disabled,.btn-p:disabled{opacity:0.3;cursor:not-allowed}
+.sl-row{display:flex;align-items:center;gap:8px}
+.sl-row input[type=range]{width:110px;accent-color:var(--blue)}
+.sl-val{font-size:12px;font-family:var(--mono);color:var(--text2);width:30px}
 
-.sim-panel{background:var(--bg2);border:1px solid var(--border);padding:24px;margin-bottom:16px}
-.sim-panel-title{font-family:var(--mono);font-size:12px;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.sim-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.sim-metric{text-align:center}
-.sim-metric-val{font-family:var(--mono);font-size:22px;font-weight:600;margin-bottom:2px}
-.sim-metric-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px}
-.progress-track{height:8px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:20px}
-.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 1s ease}
-.sim-log{background:var(--bg3);border:1px solid var(--border);padding:14px;height:160px;overflow-y:auto;font-family:var(--mono);font-size:11px;line-height:1.8}
-.log-line{color:var(--text3)}
-.log-line .ts{color:var(--text3)}
-.log-line .info{color:var(--accent2)}
-.log-line .ok{color:var(--success)}
-.log-line .warn{color:var(--warn)}
-.log-line .err{color:var(--danger)}
-.sim-controls{display:flex;gap:10px;margin-top:16px}
-.ctrl-btn{font-family:var(--mono);font-size:12px;padding:9px 20px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;letter-spacing:1px;transition:all 0.15s}
-.ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
-.ctrl-btn.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
-.ctrl-btn.primary:hover{background:#00ffcc}
-.ctrl-btn.danger{border-color:rgba(239,68,68,0.4);color:var(--danger)}
-.ctrl-btn.danger:hover{background:rgba(239,68,68,0.1)}
-.ctrl-btn:disabled{opacity:0.3;cursor:not-allowed}
-.error-rate-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.error-rate-label{font-family:var(--mono);font-size:11px;color:var(--text2);width:120px}
-.error-slider{flex:1;accent-color:var(--accent)}
-.error-val{font-family:var(--mono);font-size:12px;color:var(--warn);width:40px;text-align:right}
-.rollback-alert{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.4);padding:12px 16px;font-family:var(--mono);font-size:12px;color:var(--danger);display:none;margin-bottom:12px}
-.rollback-alert.visible{display:block}
-
-/* TOOLTIP */
-[data-tip]{position:relative;cursor:help}
-[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a2030;border:1px solid var(--border2);color:var(--text2);font-family:var(--mono);font-size:10px;padding:4px 8px;white-space:nowrap;z-index:200;pointer-events:none}
-
-/* SCROLLBAR */
 ::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-track{background:var(--bg2)}
-::-webkit-scrollbar-thumb{background:var(--border2)}
-
-/* RESPONSIVE TWEAKS */
-@media(max-width:900px){.shell{grid-template-columns:1fr}.stat-row{grid-template-columns:repeat(3,1fr)}nav{display:none}}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@media(max-width:860px){.app{grid-template-columns:1fr}.sidebar{display:none}.sg{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<div class="shell">
+<div class="app">
 
-<header>
-  <div class="logo">OTA<span>//</span>FLEET</div>
-  <div class="header-badge">COMMAND CENTER</div>
-  <div class="header-right">
-    <div class="live-dot"></div>
-    <div class="header-stat" id="hdr-stat">Loading fleet...</div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><span></span><span></span><span></span><span></span></div>
+    <span class="brand-name">FleetDeploy</span>
+  </div>
+  <div class="topbar-body">
+    <span class="topbar-stat" id="hdr-a">—</span>
+    <div class="sep"></div>
+    <span class="topbar-stat" id="hdr-b">—</span>
+    <div class="status-badge"><div class="status-dot"></div>Live</div>
   </div>
 </header>
 
-<nav>
-  <div class="nav-section">Monitor</div>
-  <div class="nav-item active" onclick="showView('dashboard',this)">
-    <span class="nav-icon">◈</span> Dashboard
-  </div>
-  <div class="nav-section">Deploy</div>
-  <div class="nav-item" onclick="showView('upload',this)">
-    <span class="nav-icon">↑</span> Plan Rollout
-  </div>
-  <div class="nav-item" id="sim-nav-item" onclick="showView('simulator',this)" style="opacity:0.4;pointer-events:none">
-    <span class="nav-icon">▶</span> Simulator
-    <span class="nav-badge" id="sim-nav-badge">—</span>
+<nav class="sidebar">
+  <div class="nav-group">Monitor</div>
+  <div class="nav-item active" onclick="showView('dash',this)"><div class="nav-pip"></div>Dashboard</div>
+  <div class="nav-div"></div>
+  <div class="nav-group">Deploy</div>
+  <div class="nav-item" onclick="showView('plan',this)"><div class="nav-pip"></div>Plan rollout</div>
+  <div class="nav-item" id="sim-nav" onclick="showView('sim',this)" style="opacity:0.4;pointer-events:none">
+    <div class="nav-pip"></div>Simulator<span class="nav-badge" id="sim-badge">—</span>
   </div>
 </nav>
 
 <main>
 
-<!-- ═══════════════════ DASHBOARD VIEW ═══════════════════ -->
-<div class="view active" id="view-dashboard">
-  <div class="view-header">
-    <div class="view-title">Fleet Dashboard</div>
-    <div class="view-sub" id="dash-sub">Loading device inventory...</div>
-  </div>
-  <div class="stat-row" id="stat-row"></div>
-  <div class="region-row" id="region-row"></div>
-  <div class="table-wrap">
-    <div class="table-toolbar">
-      <div class="table-title">DEVICE REGISTRY</div>
-      <button class="filter-btn active" onclick="filterTable('all',this)">All</button>
-      <button class="filter-btn" onclick="filterTable('needs_update',this)">Needs Update</button>
-      <button class="filter-btn" onclick="filterTable('offline',this)">Offline Risk</button>
-      <button class="filter-btn" onclick="filterTable('error',this)">Has Errors</button>
-      <input class="search-box" placeholder="Search device ID / location..." id="search-box" oninput="searchTable()"/>
+<!-- DASHBOARD -->
+<div class="view active" id="view-dash">
+  <div class="ph"><div class="ph-title">Fleet overview</div><div class="ph-sub" id="dash-sub">Loading device registry...</div></div>
+  <div class="sg" id="stat-grid"></div>
+  <div style="font-size:11px;font-weight:500;color:var(--text3);letter-spacing:0.4px;text-transform:uppercase;margin-bottom:10px">Region health</div>
+  <div class="rg" id="region-grid"></div>
+  <div class="tc">
+    <div class="th">
+      <span class="th-title">Device registry</span>
+      <button class="fp active" onclick="setF('all',this)">All</button>
+      <button class="fp" onclick="setF('update',this)">Needs update</button>
+      <button class="fp" onclick="setF('offline',this)">Offline risk</button>
+      <button class="fp" onclick="setF('errors',this)">Has errors</button>
+      <input class="si" placeholder="Search..." id="search" oninput="applyF()"/>
     </div>
-    <div style="overflow-x:auto;max-height:420px;overflow-y:auto">
-      <table>
-        <thead><tr>
-          <th>Device ID</th><th>Firmware</th><th>Type</th><th>Region</th>
-          <th>Last Seen</th><th>Battery</th><th>Signal</th><th>Status</th><th>Location</th>
-        </tr></thead>
-        <tbody id="device-tbody"></tbody>
-      </table>
+    <div style="overflow:auto;max-height:380px">
+      <table><thead><tr>
+        <th>Device ID</th><th>Firmware</th><th>Type</th><th>Region</th>
+        <th>Last seen</th><th>Battery</th><th>Signal</th><th>Status</th><th>Location</th>
+      </tr></thead><tbody id="tbody"></tbody></table>
     </div>
-    <div class="table-footer" id="table-footer">—</div>
+    <div class="tf" id="tfoot">—</div>
   </div>
 </div>
 
-<!-- ═══════════════════ UPLOAD/PLAN VIEW ═══════════════════ -->
-<div class="view" id="view-upload">
-  <div class="view-header">
-    <div class="view-title">Plan Rollout</div>
-    <div class="view-sub">Upload a device CSV or use the loaded fleet to generate a staged rollout plan.</div>
+<!-- PLAN -->
+<div class="view" id="view-plan">
+  <div class="ph"><div class="ph-title">Plan rollout</div><div class="ph-sub">Upload a device CSV or use the loaded fleet to generate a staged rollout plan.</div></div>
+  <div class="upload-box" id="upload-box"
+    onclick="document.getElementById('csv-input').click()"
+    ondragover="event.preventDefault();this.classList.add('drag')"
+    ondragleave="this.classList.remove('drag')"
+    ondrop="handleDrop(event)">
+    <div class="ub-icon">↑</div>
+    <div class="ub-title" id="ub-title">Drop your device CSV here</div>
+    <div class="ub-sub">device_id · firmware_version · region · last_seen · device_type · customer_tier</div>
+    <div class="ub-btn">Choose file</div>
+    <input type="file" id="csv-input" accept=".csv" onchange="handleFile(event)"/>
   </div>
-
-  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('csv-input').click()"
-       ondragover="e=>e.preventDefault()" ondrop="handleDrop(event)">
-    <div class="upload-icon">⬆</div>
-    <div class="upload-label" id="upload-label">Drop your device CSV here</div>
-    <div class="upload-sub">or click to browse &nbsp;·&nbsp; device_id, firmware_version, region, last_seen, device_type, customer_tier required</div>
-    <div class="upload-btn">Choose File</div>
-    <input type="file" id="csv-input" accept=".csv" onchange="handleFileSelect(event)"/>
-  </div>
-
-  <div class="target-row">
-    <div class="field-wrap">
-      <div class="field-label">Target Firmware</div>
-      <input class="field-input" id="target-fw" placeholder="e.g. 2.4.0" value="2.4.0"/>
+  <div class="cr">
+    <div class="fl">
+      <div class="fl-label">Target firmware</div>
+      <input class="fl-input" id="target-fw" placeholder="e.g. 2.4.0" value="2.4.0"/>
     </div>
-    <button class="run-btn" id="run-btn" onclick="runPlan()">Generate Plan →</button>
-    <button class="demo-btn" onclick="loadDemoAndPlan()">Use Demo Fleet</button>
+    <button class="btn-p" onclick="runPlan()">Generate plan</button>
+    <button class="btn-s" onclick="useDemo()">Use demo fleet</button>
+  </div>
+  <div class="schema">
+    <div class="cm"># Required columns</div>
+    <div><span class="k">device_id</span>, <span class="k">firmware_version</span>, <span class="k">region</span>, <span class="k">last_seen</span> <span class="cm">(YYYY-MM-DD)</span>, <span class="k">device_type</span>, <span class="k">customer_tier</span> <span class="cm">(enterprise / standard)</span></div>
+    <div class="cm"># Optional: battery_pct, signal_strength, error_code, install_location</div>
   </div>
 
-  <div class="csv-format">
-    <div class="comment"># Required CSV columns:</div>
-    <div><span class="key">device_id</span>, <span class="key">firmware_version</span>, <span class="key">region</span>, <span class="key">last_seen</span> <span class="comment">(YYYY-MM-DD)</span>, <span class="key">device_type</span>, <span class="key">customer_tier</span> <span class="comment">(enterprise/standard)</span></div>
-    <div class="comment"># Optional: battery_pct, signal_strength, error_code, install_location</div>
-  </div>
-
-  <div class="plan-output" id="plan-output">
-    <div style="height:28px"></div>
-    <div class="plan-header">
+  <div class="pr" id="plan-result">
+    <div style="height:24px"></div>
+    <div class="plan-top">
       <div>
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:4px">TARGET FIRMWARE</div>
-        <div class="plan-fw" id="plan-fw-label">—</div>
+        <div style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px">Target firmware</div>
+        <div class="plan-ver"><em>v</em><span id="pfw">—</span></div>
       </div>
-      <div class="plan-meta" id="plan-meta-block"></div>
+      <div class="plan-mg" id="plan-mg"></div>
+      <div class="plan-est" id="plan-est"></div>
     </div>
-    <div class="warnings-box" id="warnings-box" style="display:none">
-      <div class="warnings-title">▲ WARNINGS</div>
-      <div id="warnings-list"></div>
+    <div class="warn-box" id="warn-box" style="display:none">
+      <div class="warn-box-title">Warnings</div>
+      <div id="warn-list"></div>
     </div>
-    <div class="plan-stats" id="plan-stats"></div>
-    <div class="cohorts-grid" id="cohorts-grid"></div>
-    <div class="export-row">
-      <button class="export-btn" onclick="exportJSON()">↓ Export JSON</button>
-      <button class="export-btn" onclick="copyPlanText()">⧉ Copy Summary</button>
-      <button class="export-btn" onclick="goToSimulator()">▶ Simulate This Rollout →</button>
+    <div class="sg" id="plan-sg" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px"></div>
+    <div class="cohort-grid" id="cohort-grid"></div>
+    <div class="ar">
+      <button class="btn-o" onclick="doExport()">Export JSON</button>
+      <button class="btn-o" onclick="doCopy()">Copy summary</button>
+      <button class="btn-p" onclick="goSim()">Simulate rollout →</button>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════════ SIMULATOR VIEW ═══════════════════ -->
-<div class="view" id="view-simulator">
-  <div class="view-header">
-    <div class="view-title">Rollout Simulator</div>
-    <div class="view-sub">Step through each stage, inject error rates, and see rollback thresholds trigger in real time.</div>
-  </div>
-
-  <div class="sim-setup">
-    <div class="sim-title">// SIMULATION CONFIG</div>
-    <div class="sim-config">
-      <div class="field-wrap">
-        <div class="field-label">Canary Error Rate</div>
-        <div class="error-rate-row" style="margin:0">
-          <input type="range" min="0" max="20" value="2" class="error-slider" id="canary-err-slider" oninput="document.getElementById('canary-err-val').textContent=this.value+'%'"/>
-          <span class="error-val" id="canary-err-val">2%</span>
-        </div>
+<!-- SIMULATOR -->
+<div class="view" id="view-sim">
+  <div class="ph"><div class="ph-title">Rollout simulator</div><div class="ph-sub">Step through each stage, set error rates, and watch rollback thresholds trigger in real time.</div></div>
+  <div class="sim-conf">
+    <div class="sim-conf-title">Simulation settings</div>
+    <div class="sim-conf-row">
+      <div class="fl">
+        <div class="fl-label">Canary error rate</div>
+        <div class="sl-row"><input type="range" min="0" max="20" value="2" id="cr" oninput="document.getElementById('cv').textContent=this.value+'%'"/><span class="sl-val" id="cv">2%</span></div>
       </div>
-      <div class="field-wrap">
-        <div class="field-label">General Error Rate</div>
-        <div class="error-rate-row" style="margin:0">
-          <input type="range" min="0" max="20" value="1" class="error-slider" id="general-err-slider" oninput="document.getElementById('general-err-val').textContent=this.value+'%'"/>
-          <span class="error-val" id="general-err-val">1%</span>
-        </div>
+      <div class="fl">
+        <div class="fl-label">General error rate</div>
+        <div class="sl-row"><input type="range" min="0" max="20" value="1" id="gr" oninput="document.getElementById('gv').textContent=this.value+'%'"/><span class="sl-val" id="gv">1%</span></div>
       </div>
-      <button class="sim-run-btn" onclick="initSimulator()">Initialize →</button>
+      <button class="btn-p" onclick="initSim()">Initialize</button>
     </div>
   </div>
-
-  <div id="sim-stage-row" class="sim-stage-row"></div>
-
+  <div class="sim-stages" id="sim-stages"></div>
   <div class="sim-panel">
-    <div class="sim-panel-title">Live Stage Monitor</div>
-    <div class="sim-metrics" id="sim-metrics"></div>
-    <div class="progress-track"><div class="progress-fill" id="sim-progress" style="width:0%"></div></div>
-    <div class="rollback-alert" id="rollback-alert"></div>
-    <div class="sim-log" id="sim-log"></div>
-    <div class="sim-controls">
-      <button class="ctrl-btn primary" id="advance-btn" onclick="advanceStage()" disabled>▶ Advance to Next Stage</button>
-      <button class="ctrl-btn danger" id="rollback-btn" onclick="triggerRollback()" disabled>↺ Trigger Rollback</button>
-      <button class="ctrl-btn" onclick="initSimulator()">↺ Reset</button>
+    <div class="sp-title">Stage monitor</div>
+    <div class="sim-m" id="sim-m">
+      <div class="sm"><div class="sm-v cv-blue">—</div><div class="sm-l">Deployed</div></div>
+      <div class="sm"><div class="sm-v">—</div><div class="sm-l">Errors</div></div>
+      <div class="sm"><div class="sm-v cv-blue">—</div><div class="sm-l">Fleet updated</div></div>
+      <div class="sm"><div class="sm-v cv-amber">—</div><div class="sm-l">Rollback trigger</div></div>
+    </div>
+    <div class="prog"><div class="prog-f" id="pf" style="width:0%"></div></div>
+    <div class="rb-alert" id="rba"></div>
+    <div class="sim-log" id="slog"></div>
+    <div class="sim-acts">
+      <button class="btn-p" id="adv-btn" onclick="advance()" disabled>Advance to next stage</button>
+      <button class="btn-d" id="rb-btn" onclick="doRb()" disabled>Trigger rollback</button>
+      <button class="btn-s" onclick="initSim()">Reset</button>
     </div>
   </div>
 </div>
-
 </main>
 </div>
 
 <script>
-// ════════════════════════════════════════════════
-// DATA & CONSTANTS
-// ════════════════════════════════════════════════
+const OW=7,OX=30,RP=5;
+const STAGES=[{n:'canary',l:'Canary',p:1,w:'24h'},{n:'early',l:'Early Ring',p:10,w:'48h'},{n:'general',l:'General',p:50,w:'72h'},{n:'full',l:'Full',p:100,w:'—'}];
+let devs=[],plan=null,sim=null,af='all';
 
-const OFFLINE_WARN = 7;
-const OFFLINE_EXCLUDE = 30;
-const ROLLBACK_THRESHOLD_PCT = 5;
-const STAGES = [
-  {name:'canary',    label:'Canary',    pct:1,  wait:'24h'},
-  {name:'early',     label:'Early Ring',pct:10, wait:'48h'},
-  {name:'general',   label:'General',   pct:50, wait:'72h'},
-  {name:'full',      label:'Full',      pct:100,wait:'—'},
-];
-
-const DEMO_CSV_URL = 'data/fleet_devices.csv';
-let allDevices = [];
-let currentPlan = null;
-let simState = null;
-let currentFilter = 'all';
-let activeNav = null;
-
-// ════════════════════════════════════════════════
-// INIT — load demo fleet on page load
-// ════════════════════════════════════════════════
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadDemoFleet();
+window.addEventListener('DOMContentLoaded',()=>{
+  fetch('data/fleet_devices.csv').then(r=>r.ok?r.text():Promise.reject()).then(t=>{devs=csv(t);renderDash();}).catch(()=>{devs=csv(demo());renderDash();});
 });
 
-async function loadDemoFleet() {
-  try {
-    const r = await fetch(DEMO_CSV_URL);
-    if (!r.ok) throw new Error('no csv');
-    const text = await r.text();
-    allDevices = parseCSV(text);
-    renderDashboard();
-  } catch(e) {
-    // if running from file://, use embedded demo data
-    allDevices = getEmbeddedDemo();
-    renderDashboard();
-  }
+function csv(t){
+  const ls=t.trim().split('\n').filter(l=>l.trim()&&!l.startsWith('#'));
+  const hs=ls[0].split(',').map(h=>h.trim().toLowerCase());
+  return ls.slice(1).map(l=>{const v=l.split(',').map(x=>x.trim());const o={};hs.forEach((h,i)=>o[h]=v[i]||'');return enrich(o);}).filter(d=>d.device_id);
 }
-
-// ════════════════════════════════════════════════
-// CSV PARSER
-// ════════════════════════════════════════════════
-
-function parseCSV(text) {
-  const lines = text.trim().split('\n').filter(l => l.trim() && !l.startsWith('#'));
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-  return lines.slice(1).map(line => {
-    const vals = line.split(',').map(v => v.trim());
-    const obj = {};
-    headers.forEach((h,i) => obj[h] = vals[i] || '');
-    return enrichDevice(obj);
-  }).filter(d => d.device_id);
-}
-
-function enrichDevice(d) {
-  const today = new Date();
-  const last = new Date(d.last_seen);
-  d.days_offline = Math.floor((today - last) / 86400000);
-  d.battery_pct = parseInt(d.battery_pct) || 100;
-  d.risk_score = 0;
-  d.risk_flags = [];
-  d.excluded = false;
-
-  if (d.days_offline >= OFFLINE_EXCLUDE) {
-    d.excluded = true;
-    d.risk_flags.push(`offline ${d.days_offline}d — excluded`);
-    return d;
-  }
-  if (d.days_offline >= OFFLINE_WARN) { d.risk_score += 2; d.risk_flags.push(`offline ${d.days_offline}d`); }
-  if (d.customer_tier === 'enterprise') { d.risk_score += 3; d.risk_flags.push('enterprise'); }
-  if ((d.device_type||'').includes('pro')) { d.risk_score += 1; d.risk_flags.push('pro hardware'); }
-  if (d.error_code && d.error_code !== 'none') { d.risk_score += 2; d.risk_flags.push(d.error_code); }
+function enrich(d){
+  const today=new Date(),last=new Date(d.last_seen);
+  d.days_offline=Math.floor((today-last)/864e5);
+  d.battery_pct=parseInt(d.battery_pct)||100;
+  d.risk=0;d.flags=[];d.excluded=false;
+  if(d.days_offline>=OX){d.excluded=true;d.flags.push(`offline ${d.days_offline}d`);return d;}
+  if(d.days_offline>=OW){d.risk+=2;d.flags.push(`offline ${d.days_offline}d`);}
+  if(d.customer_tier==='enterprise'){d.risk+=3;d.flags.push('enterprise');}
+  if((d.device_type||'').includes('pro'))d.risk+=1;
+  if(d.error_code&&d.error_code!=='none'){d.risk+=2;d.flags.push(d.error_code);}
   return d;
 }
+function vgap(a,b){const p=v=>v.split('.').map(Number);const A=p(a),B=p(b);return A.length<2||B.length<2?0:Math.max(0,B[1]-A[1]);}
 
-// ════════════════════════════════════════════════
-// PLAN ENGINE
-// ════════════════════════════════════════════════
-
-function buildPlan(devices, targetFw) {
-  const excluded = devices.filter(d => d.excluded);
-  const eligible = devices.filter(d => !d.excluded);
-  const needsUpdate = eligible.filter(d => d.firmware_version !== targetFw);
-  const alreadyCurrent = eligible.filter(d => d.firmware_version === targetFw);
-  const warnings = [];
-
-  if (alreadyCurrent.length)
-    warnings.push(`${alreadyCurrent.length} device(s) already on ${targetFw} — skipped.`);
-
-  const legacyGap = needsUpdate.filter(d => versionGap(d.firmware_version, targetFw) >= 2);
-  if (legacyGap.length)
-    warnings.push(`${legacyGap.length} device(s) are 2+ minor versions behind — recommend manual validation before canary.`);
-
-  const sorted = [...needsUpdate].sort((a,b) => a.risk_score - b.risk_score);
-  const total = sorted.length;
-  const cohorts = [];
-  let assigned = 0;
-
-  STAGES.forEach((stage, i) => {
-    let count = i === STAGES.length-1 ? total - assigned : Math.max(1, Math.floor(total * stage.pct / 100));
-    if (count <= 0) return;
-    const cohortDevices = sorted.slice(assigned, assigned + count);
-    const notes = [];
-    const entInCohort = cohortDevices.filter(d => d.customer_tier === 'enterprise');
-    if (entInCohort.length && stage.name === 'canary')
-      notes.push(`${entInCohort.length} enterprise device(s) in canary — consider swapping for standard-tier.`);
-    const offlineInCohort = cohortDevices.filter(d => d.days_offline >= OFFLINE_WARN);
-    if (offlineInCohort.length)
-      notes.push(`${offlineInCohort.length} device(s) offline >${OFFLINE_WARN}d — monitor closely post-update.`);
-    cohorts.push({
-      ...stage,
-      devices: cohortDevices,
-      deviceCount: cohortDevices.length,
-      rollbackTrigger: Math.max(1, Math.floor(cohortDevices.length * ROLLBACK_THRESHOLD_PCT / 100)),
-      notes,
-    });
-    assigned += cohortDevices.length;
+function buildPlan(fw){
+  const ex=devs.filter(d=>d.excluded),el=devs.filter(d=>!d.excluded);
+  const need=el.filter(d=>d.firmware_version!==fw),curr=el.filter(d=>d.firmware_version===fw);
+  const warns=[];
+  if(curr.length)warns.push(`${curr.length} device(s) already on ${fw} — skipped.`);
+  if(need.filter(d=>vgap(d.firmware_version,fw)>=2).length)warns.push(`${need.filter(d=>vgap(d.firmware_version,fw)>=2).length} device(s) 2+ minor versions behind — validate before canary.`);
+  const sorted=[...need].sort((a,b)=>a.risk-b.risk);
+  const total=sorted.length;const cohorts=[];let assigned=0;
+  STAGES.forEach((s,i)=>{
+    let count=i===STAGES.length-1?total-assigned:Math.max(1,Math.floor(total*s.p/100));
+    if(count<=0)return;
+    const ds=sorted.slice(assigned,assigned+count);
+    const notes=[];
+    if(ds.filter(d=>d.customer_tier==='enterprise').length&&s.n==='canary')notes.push(`${ds.filter(d=>d.customer_tier==='enterprise').length} enterprise device(s) in canary — consider swapping.`);
+    if(ds.filter(d=>d.days_offline>=OW).length)notes.push(`${ds.filter(d=>d.days_offline>=OW).length} device(s) offline >${OW}d — monitor post-update.`);
+    cohorts.push({...s,devices:ds,count:ds.length,trigger:Math.max(1,Math.floor(ds.length*RP/100)),notes});
+    assigned+=ds.length;
   });
-
-  return { targetFw, excluded, eligible, needsUpdate, alreadyCurrent, cohorts, warnings, total: devices.length };
+  return{fw,ex,el,need,curr,cohorts,warns,total:devs.length};
 }
 
-function versionGap(current, target) {
-  const parse = v => (v||'').split('.').map(Number);
-  const c = parse(current); const t = parse(target);
-  if (c.length < 2 || t.length < 2) return 0;
-  return Math.max(0, t[1] - c[1]);
+function renderDash(){
+  const n=devs.length,ex=devs.filter(x=>x.excluded).length;
+  const errs=devs.filter(x=>x.error_code&&x.error_code!=='none').length;
+  const off=devs.filter(x=>x.days_offline>=OW&&!x.excluded).length;
+  const vers=[...new Set(devs.map(x=>x.firmware_version))].sort();
+  const lat=vers[vers.length-1];const onL=devs.filter(x=>x.firmware_version===lat).length;
+  const regs=[...new Set(devs.map(x=>x.region))].length;
+  document.getElementById('hdr-a').innerHTML=`<strong>${n}</strong> devices · ${regs} regions`;
+  document.getElementById('hdr-b').innerHTML=`Latest firmware <strong>${lat}</strong>`;
+  document.getElementById('dash-sub').textContent=`${n} devices across ${regs} regions — refreshed ${new Date().toLocaleTimeString()}`;
+  document.getElementById('stat-grid').innerHTML=[
+    {l:'Total devices',v:n,s:`${regs} regions`,c:''},
+    {l:'On latest firmware',v:onL,s:`${Math.round(onL/n*100)}% of fleet · v${lat}`,c:'cv-blue'},
+    {l:'Need update',v:n-onL-ex,s:'Behind on firmware',c:'cv-amber'},
+    {l:'Offline risk',v:off,s:`>${OW}d since last ping`,c:'cv-amber'},
+    {l:'Active errors',v:errs,s:'ERR_CONN / TIMEOUT / BOOT',c:'cv-red'},
+  ].map(x=>`<div class="sc"><div class="sc-label">${x.l}</div><div class="sc-val ${x.c}">${x.v}</div><div class="sc-sub">${x.s}</div></div>`).join('');
+  const rm={};devs.forEach(x=>{if(!rm[x.region])rm[x.region]={t:0,on:0,err:0};rm[x.region].t++;if(x.days_offline<OW)rm[x.region].on++;if(x.error_code&&x.error_code!=='none')rm[x.region].err++;});
+  document.getElementById('region-grid').innerHTML=Object.entries(rm).map(([r,s])=>`<div class="rc"><div class="rc-name">${r}</div><div class="rc-track"><div class="rc-fill" style="width:${Math.round(s.on/s.t*100)}%"></div></div><div class="rc-meta">${s.t} devices &nbsp;<b>${Math.round(s.on/s.t*100)}%</b> online &nbsp;<b style="color:${s.err?'var(--red)':'var(--text2)'}">${s.err} errors</b></div></div>`).join('');
+  renderTable(devs);
 }
-
-// ════════════════════════════════════════════════
-// DASHBOARD RENDER
-// ════════════════════════════════════════════════
-
-function renderDashboard() {
-  const d = allDevices;
-  const total = d.length;
-  const excluded = d.filter(x => x.excluded).length;
-  const errors = d.filter(x => x.error_code && x.error_code !== 'none').length;
-  const offline = d.filter(x => x.days_offline >= OFFLINE_WARN && !x.excluded).length;
-  const enterprise = d.filter(x => x.customer_tier === 'enterprise').length;
-  const versions = [...new Set(d.map(x => x.firmware_version))].sort();
-  const latest = versions[versions.length-1];
-  const onLatest = d.filter(x => x.firmware_version === latest).length;
-
-  document.getElementById('hdr-stat').innerHTML = `<strong>${total}</strong> devices &nbsp;·&nbsp; <strong>${onLatest}</strong> on latest firmware`;
-  document.getElementById('dash-sub').textContent = `${total} devices across ${[...new Set(d.map(x=>x.region))].length} regions · Last refreshed: ${new Date().toLocaleTimeString()}`;
-
-  document.getElementById('stat-row').innerHTML = `
-    <div class="stat-card green"><div class="stat-label">Total Devices</div><div class="stat-val">${total}</div><div class="stat-sub">${[...new Set(d.map(x=>x.region))].length} regions</div></div>
-    <div class="stat-card blue"><div class="stat-label">On Latest FW</div><div class="stat-val">${onLatest}</div><div class="stat-sub">v${latest} · ${Math.round(onLatest/total*100)}% of fleet</div></div>
-    <div class="stat-card warn"><div class="stat-label">Offline Risk</div><div class="stat-val">${offline}</div><div class="stat-sub">&gt;${OFFLINE_WARN}d since last ping</div></div>
-    <div class="stat-card danger"><div class="stat-label">Active Errors</div><div class="stat-val">${errors}</div><div class="stat-sub">ERR_CONN / TIMEOUT / BOOT</div></div>
-    <div class="stat-card purple"><div class="stat-label">Enterprise</div><div class="stat-val">${enterprise}</div><div class="stat-sub">${Math.round(enterprise/total*100)}% of fleet</div></div>
-  `;
-
-  // Region breakdown
-  const regions = {};
-  d.forEach(x => {
-    if (!regions[x.region]) regions[x.region] = {total:0,online:0,errors:0};
-    regions[x.region].total++;
-    if (x.days_offline < OFFLINE_WARN) regions[x.region].online++;
-    if (x.error_code && x.error_code !== 'none') regions[x.region].errors++;
-  });
-  document.getElementById('region-row').innerHTML = Object.entries(regions).map(([r,s]) => `
-    <div class="region-card">
-      <div class="region-name">${r}</div>
-      <div class="region-bar-wrap"><div class="region-bar" style="width:${Math.round(s.online/s.total*100)}%"></div></div>
-      <div class="region-stats">${s.total} devices &nbsp; <span>${Math.round(s.online/s.total*100)}%</span> online &nbsp; <span style="color:${s.errors?'var(--danger)':'var(--text3)'}">${s.errors} errors</span></div>
-    </div>
-  `).join('');
-
-  renderTable(d);
-}
-
-function renderTable(devices) {
-  const today = new Date();
-  document.getElementById('device-tbody').innerHTML = devices.map(d => {
-    const daysAgo = d.days_offline;
-    const lastSeenLabel = daysAgo === 0 ? 'Today' : daysAgo === 1 ? 'Yesterday' : `${daysAgo}d ago`;
-    const bat = d.battery_pct;
-    const batColor = bat < 30 ? 'var(--danger)' : bat < 60 ? 'var(--warn)' : 'var(--success)';
-    const sig = d.signal_strength || 'strong';
-    const sigBars = sig === 'strong' ? [1,1,1] : sig === 'moderate' ? [1,1,0] : sig === 'weak' ? [1,0,0] : [0,0,0];
-    const sigColor = sig === 'strong' ? '' : sig === 'moderate' ? 'warn-on' : '';
-    let statusBadge = '';
-    if (d.excluded) statusBadge = '<span class="badge badge-danger">excluded</span>';
-    else if (d.error_code && d.error_code !== 'none') statusBadge = `<span class="badge badge-danger">${d.error_code}</span>`;
-    else if (daysAgo >= OFFLINE_WARN) statusBadge = '<span class="badge badge-warn">offline risk</span>';
-    else statusBadge = '<span class="badge badge-ok">healthy</span>';
-    return `<tr>
-      <td class="td-id">${d.device_id}</td>
-      <td><span class="badge badge-info">${d.firmware_version}</span></td>
-      <td style="color:var(--text2)">${d.device_type||'—'}</td>
-      <td style="color:var(--text2)">${d.region}</td>
-      <td style="color:${daysAgo>=OFFLINE_WARN?'var(--warn)':'var(--text2)'}">${lastSeenLabel}</td>
-      <td><span style="color:${batColor};font-family:var(--mono)">${bat}%</span></td>
-      <td><div class="sig-bar">${sigBars.map(on=>`<div class="sig-seg ${on?(sigColor||'on'):''}" style="height:${sigBars.indexOf(on)===0?'5px':sigBars.indexOf(on)===1?'9px':'13px'}"></div>`).join('')}</div></td>
-      <td>${statusBadge}</td>
-      <td style="color:var(--text3);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.install_location||'—'}</td>
-    </tr>`;
+function renderTable(ds){
+  document.getElementById('tbody').innerHTML=ds.map(d=>{
+    const ago=d.days_offline===0?'Today':d.days_offline===1?'Yesterday':`${d.days_offline}d ago`;
+    const b=d.battery_pct;const bc=b<30?'var(--red)':b<60?'var(--amber)':'var(--green)';
+    const sig=d.signal_strength||'strong';const sc=sig==='strong'?'c-green':sig==='moderate'?'c-amber':'c-red';
+    let st='';
+    if(d.excluded)st='<span class="chip c-red">excluded</span>';
+    else if(d.error_code&&d.error_code!=='none')st=`<span class="chip c-red">${d.error_code}</span>`;
+    else if(d.days_offline>=OW)st='<span class="chip c-amber">offline risk</span>';
+    else st='<span class="chip c-green">healthy</span>';
+    return`<tr><td class="tid">${d.device_id}</td><td><span class="chip c-blue">${d.firmware_version}</span></td><td>${d.device_type||'—'}</td><td>${d.region}</td><td style="color:${d.days_offline>=OW?'var(--amber)':'var(--text2)'}">${ago}</td><td><div class="bat"><div class="bat-t"><div class="bat-f" style="width:${b}%;background:${bc}"></div></div>${b}%</div></td><td><span class="chip ${sc}">${sig==='none'?'offline':sig}</span></td><td>${st}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">${d.install_location||'—'}</td></tr>`;
   }).join('');
-  document.getElementById('table-footer').textContent = `Showing ${devices.length} of ${allDevices.length} devices`;
+  document.getElementById('tfoot').textContent=`Showing ${ds.length} of ${devs.length} devices`;
+}
+let activeF='all';
+function setF(f,btn){activeF=f;document.querySelectorAll('.fp').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyF();}
+function applyF(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const vers=[...new Set(devs.map(x=>x.firmware_version))].sort();const lat=vers[vers.length-1];
+  let f=devs;
+  if(activeF==='update')f=f.filter(d=>d.firmware_version!==lat&&!d.excluded);
+  else if(activeF==='offline')f=f.filter(d=>d.days_offline>=OW);
+  else if(activeF==='errors')f=f.filter(d=>d.error_code&&d.error_code!=='none');
+  if(q)f=f.filter(d=>(d.device_id+d.install_location+d.region).toLowerCase().includes(q));
+  renderTable(f);
 }
 
-let tableFilter = 'all';
-function filterTable(f, btn) {
-  tableFilter = f;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  applyFilters();
+function handleFile(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{devs=csv(ev.target.result);renderDash();document.getElementById('ub-title').textContent=`✓ Loaded: ${file.name} (${devs.length} devices)`;};r.readAsText(file);}
+function handleDrop(e){e.preventDefault();e.currentTarget.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleFile({target:{files:[f]}});}
+function useDemo(){document.getElementById('ub-title').textContent=`✓ Using demo fleet (${devs.length} devices)`;runPlan();}
+
+function runPlan(){
+  const fw=document.getElementById('target-fw').value.trim();
+  if(!fw)return alert('Enter a target firmware version.');
+  plan=buildPlan(fw);renderPlan();
 }
-function searchTable() { applyFilters(); }
-function applyFilters() {
-  const q = document.getElementById('search-box').value.toLowerCase();
-  let filtered = allDevices;
-  if (tableFilter === 'needs_update') {
-    const versions = [...new Set(allDevices.map(x => x.firmware_version))].sort();
-    const latest = versions[versions.length-1];
-    filtered = filtered.filter(d => d.firmware_version !== latest);
-  } else if (tableFilter === 'offline') {
-    filtered = filtered.filter(d => d.days_offline >= OFFLINE_WARN);
-  } else if (tableFilter === 'error') {
-    filtered = filtered.filter(d => d.error_code && d.error_code !== 'none');
-  }
-  if (q) filtered = filtered.filter(d => (d.device_id+d.install_location+d.region).toLowerCase().includes(q));
-  renderTable(filtered);
+function renderPlan(){
+  const p=plan;document.getElementById('plan-result').classList.add('show');
+  document.getElementById('pfw').textContent=p.fw;
+  document.getElementById('plan-mg').innerHTML=`<div>Total <b>${p.total}</b></div><div>Need update <b>${p.need.length}</b></div><div>Excluded <b>${p.ex.length}</b></div>`;
+  const h=STAGES.reduce((s,x)=>s+(parseInt(x.w)||0),0);const cd=new Date();cd.setHours(cd.getHours()+h);
+  document.getElementById('plan-est').innerHTML=`Est. completion<b>${cd.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</b>`;
+  const wb=document.getElementById('warn-box');
+  if(p.warns.length){wb.style.display='block';document.getElementById('warn-list').innerHTML=p.warns.map(w=>`<div class="warn-box-item">— ${w}</div>`).join('');}else wb.style.display='none';
+  document.getElementById('plan-sg').innerHTML=[{l:'Needs update',v:p.need.length,c:'cv-amber'},{l:'Already current',v:p.curr.length,c:'cv-green'},{l:'Excluded',v:p.ex.length,c:'cv-red'},{l:'Stages',v:p.cohorts.length,c:'cv-blue'}].map(x=>`<div class="sc"><div class="sc-label">${x.l}</div><div class="sc-val ${x.c}" style="font-size:20px">${x.v}</div></div>`).join('');
+  const cm={canary:'cs-canary',early:'cs-early',general:'cs-general',full:'cs-full'};
+  document.getElementById('cohort-grid').innerHTML=p.cohorts.map(c=>`<div class="cc"><div class="cc-top"><span class="cs ${cm[c.n]||'cs-canary'}">${c.l}</span><div class="cc-num"><div class="cc-n">${c.count}</div><div class="cc-nl">devices</div></div></div><table class="cc-tbl"><tr><td>Fleet %</td><td>${c.p}%</td></tr><tr><td>Wait window</td><td>${c.w}</td></tr><tr><td>Rollback if</td><td>&gt;${c.trigger} errors</td></tr><tr><td>Enterprise</td><td>${c.devices.filter(d=>d.customer_tier==='enterprise').length}</td></tr></table><div class="cc-devs">${c.devices.map(d=>`<span class="did">${d.device_id} </span>`).join('')}</div>${c.notes.map(n=>`<div class="cc-note">⚠ ${n}</div>`).join('')}</div>`).join('');
+  const sn=document.getElementById('sim-nav');sn.style.opacity='1';sn.style.pointerEvents='auto';
+  const sb=document.getElementById('sim-badge');sb.textContent=`v${p.fw}`;sb.classList.add('lit');
+  document.getElementById('plan-result').scrollIntoView({behavior:'smooth',block:'start'});
 }
+function doExport(){if(!plan)return;const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({target_firmware:plan.fw,generated:new Date().toISOString(),total:plan.total,needs_update:plan.need.length,excluded:plan.ex.length,warnings:plan.warns,cohorts:plan.cohorts.map(c=>({stage:c.n,label:c.l,pct:c.p,count:c.count,wait:c.w,rollback_trigger:c.trigger,device_ids:c.devices.map(d=>d.device_id),notes:c.notes}))},null,2));a.download=`rollout-${plan.fw}.json`;a.click();}
+function doCopy(){if(!plan)return;let t=`Rollout Plan — v${plan.fw}\n${plan.total} devices · ${plan.need.length} need update\n\n`;plan.cohorts.forEach(c=>t+=`${c.l} (${c.p}%): ${c.count} devices · ${c.w} wait · rollback if >${c.trigger} errors\n`);navigator.clipboard.writeText(t).then(()=>alert('Copied.'));}
 
-// ════════════════════════════════════════════════
-// UPLOAD / PLAN
-// ════════════════════════════════════════════════
-
-function handleFileSelect(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = evt => {
-    allDevices = parseCSV(evt.target.result);
-    renderDashboard();
-    document.getElementById('upload-label').textContent = `✓  Loaded: ${file.name} (${allDevices.length} devices)`;
-  };
-  r.readAsText(file);
+function goSim(){showView('sim',document.getElementById('sim-nav'));initSim();}
+function initSim(){
+  if(!plan||!plan.cohorts.length){simLog('w','No plan loaded. Generate a plan first.');return;}
+  const ce=parseInt(document.getElementById('cr').value),ge=parseInt(document.getElementById('gr').value);
+  sim={cur:-1,done:false,rolled:false,stages:plan.cohorts.map((c,i)=>({...c,er:i===0?ce:i===2?ge:1,status:'p',errs:0}))};
+  renderSS();setM(0,0,0,plan.cohorts[0]?.trigger||0);
+  document.getElementById('pf').style.width='0%';document.getElementById('slog').innerHTML='';
+  document.getElementById('rba').classList.remove('show');
+  document.getElementById('adv-btn').disabled=false;document.getElementById('rb-btn').disabled=true;
+  simLog('i',`Initialized — ${sim.stages.length} stages · ${plan.need.length} devices`);simLog('i',`Target: v${plan.fw} · Ready`);
 }
-
-function handleDrop(e) {
-  e.preventDefault();
-  const file = e.dataTransfer.files[0];
-  if (file) { document.getElementById('csv-input').files = e.dataTransfer.files; handleFileSelect({target:{files:[file]}}); }
-}
-
-function loadDemoAndPlan() {
-  document.getElementById('upload-label').textContent = `✓  Using demo fleet (${allDevices.length} devices)`;
-  runPlan();
-}
-
-function runPlan() {
-  const fw = document.getElementById('target-fw').value.trim();
-  if (!fw) { alert('Enter a target firmware version.'); return; }
-  if (!allDevices.length) { alert('No devices loaded. Drop a CSV or use the demo fleet.'); return; }
-  currentPlan = buildPlan(allDevices, fw);
-  renderPlanOutput(currentPlan);
-}
-
-function renderPlanOutput(plan) {
-  const el = document.getElementById('plan-output');
-  el.classList.add('visible');
-  document.getElementById('plan-fw-label').textContent = `v${plan.targetFw}`;
-  document.getElementById('plan-meta-block').innerHTML = `
-    <div><strong>${plan.total}</strong> total devices &nbsp;·&nbsp; <strong>${plan.needsUpdate.length}</strong> need update &nbsp;·&nbsp; <strong>${plan.excluded.length}</strong> excluded</div>
-    <div>Estimated completion: <strong>${estimatedCompletion()}</strong> &nbsp;·&nbsp; ${plan.cohorts.length} stages</div>
-  `;
-
-  const wb = document.getElementById('warnings-box');
-  if (plan.warnings.length) {
-    wb.style.display = 'block';
-    document.getElementById('warnings-list').innerHTML = plan.warnings.map(w => `<div class="warning-item">${w}</div>`).join('');
-  } else { wb.style.display = 'none'; }
-
-  document.getElementById('plan-stats').innerHTML = [
-    {label:'Needs Update', val:plan.needsUpdate.length, cls:'blue'},
-    {label:'Already Current', val:plan.alreadyCurrent.length, cls:'green'},
-    {label:'Excluded', val:plan.excluded.length, cls:'danger'},
-    {label:'Rollout Stages', val:plan.cohorts.length, cls:'purple'},
-  ].map(s => `<div class="stat-card ${s.cls}"><div class="stat-label">${s.label}</div><div class="stat-val" style="font-size:22px">${s.val}</div></div>`).join('');
-
-  const stageClasses = {canary:'stage-canary',early:'stage-early',general:'stage-general',full:'stage-full'};
-  document.getElementById('cohorts-grid').innerHTML = plan.cohorts.map(c => `
-    <div class="cohort-card">
-      <div class="cohort-header">
-        <span class="cohort-stage-badge ${stageClasses[c.name]||'stage-canary'}">${c.label.toUpperCase()}</span>
-        <div>
-          <div class="cohort-count">${c.deviceCount} <span class="cohort-count-label">devices</span></div>
-        </div>
-      </div>
-      <div class="cohort-info">
-        <div class="cohort-info-item"><span class="cil">% of fleet: </span><span class="civ">${c.pct}%</span></div>
-        <div class="cohort-info-item"><span class="cil">Wait: </span><span class="civ">${c.wait}</span></div>
-        <div class="cohort-info-item"><span class="cil">Rollback if: </span><span class="civ">&gt;${c.rollbackTrigger} errors</span></div>
-        <div class="cohort-info-item"><span class="cil">Enterprise: </span><span class="civ">${c.devices.filter(d=>d.customer_tier==='enterprise').length}</span></div>
-      </div>
-      <div class="cohort-devices">${c.devices.map(d=>`<span class="dev-id">${d.device_id}</span>`).join('')}</div>
-      ${c.notes.map(n=>`<div class="cohort-note">▲ ${n}</div>`).join('')}
-    </div>
-  `).join('');
-
-  // Unlock simulator nav
-  document.getElementById('sim-nav-item').style.opacity = '1';
-  document.getElementById('sim-nav-item').style.pointerEvents = 'auto';
-  document.getElementById('sim-nav-badge').textContent = `v${plan.targetFw}`;
-  el.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-function estimatedCompletion() {
-  const hours = STAGES.reduce((s,st) => s + (parseInt(st.wait)||0), 0);
-  const d = new Date(); d.setHours(d.getHours() + hours);
-  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-}
-
-// ════════════════════════════════════════════════
-// EXPORT
-// ════════════════════════════════════════════════
-
-function exportJSON() {
-  if (!currentPlan) return;
-  const out = {
-    target_firmware: currentPlan.targetFw,
-    generated: new Date().toISOString(),
-    total_devices: currentPlan.total,
-    needs_update: currentPlan.needsUpdate.length,
-    excluded: currentPlan.excluded.length,
-    warnings: currentPlan.warnings,
-    cohorts: currentPlan.cohorts.map(c => ({
-      stage: c.name, label: c.label, pct: c.pct,
-      device_count: c.deviceCount, wait: c.wait,
-      rollback_trigger: c.rollbackTrigger,
-      device_ids: c.devices.map(d => d.device_id),
-      notes: c.notes,
-    }))
-  };
-  const a = document.createElement('a');
-  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(out,null,2));
-  a.download = `rollout-plan-${currentPlan.targetFw}-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-}
-
-function copyPlanText() {
-  if (!currentPlan) return;
-  const p = currentPlan;
-  let txt = `OTA Rollout Plan — v${p.targetFw}\n${'─'.repeat(40)}\n`;
-  txt += `Total: ${p.total} devices · ${p.needsUpdate.length} need update · ${p.excluded.length} excluded\n\n`;
-  p.cohorts.forEach(c => {
-    txt += `${c.label.toUpperCase()} (${c.pct}%): ${c.deviceCount} devices · wait ${c.wait} · rollback if >${c.rollbackTrigger} errors\n`;
-  });
-  if (p.warnings.length) { txt += `\nWarnings:\n`; p.warnings.forEach(w => txt += `⚠ ${w}\n`); }
-  navigator.clipboard.writeText(txt).then(() => alert('Plan summary copied to clipboard.'));
-}
-
-// ════════════════════════════════════════════════
-// SIMULATOR
-// ════════════════════════════════════════════════
-
-function goToSimulator() {
-  showView('simulator', document.getElementById('sim-nav-item'));
-  initSimulator();
-}
-
-function initSimulator() {
-  if (!currentPlan || !currentPlan.cohorts.length) {
-    document.getElementById('sim-log').innerHTML = '<div class="log-line"><span class="warn">No plan loaded. Generate a rollout plan first.</span></div>';
-    return;
-  }
-  const canaryErr = parseInt(document.getElementById('canary-err-slider').value);
-  const generalErr = parseInt(document.getElementById('general-err-slider').value);
-
-  simState = {
-    currentStage: -1,
-    stages: currentPlan.cohorts.map((c,i) => ({
-      ...c,
-      errorRate: i === 0 ? canaryErr : i === 2 ? generalErr : 1,
-      status: 'pending',
-      errorsDetected: 0,
-      rolledBack: false,
-    })),
-    complete: false,
-    rolledBack: false,
-  };
-
-  renderSimStages();
-  renderSimMetrics(0, 0, 0);
-  document.getElementById('sim-progress').style.width = '0%';
-  document.getElementById('sim-log').innerHTML = '';
-  document.getElementById('rollback-alert').classList.remove('visible');
-  document.getElementById('advance-btn').disabled = false;
-  document.getElementById('rollback-btn').disabled = true;
-  simLog('info', 'Simulator initialized.');
-  simLog('info', `Plan: ${simState.stages.length} stages · ${currentPlan.needsUpdate.length} devices total.`);
-  simLog('info', `Target firmware: v${currentPlan.targetFw}`);
-  simLog('info', '──── Ready. Click "Advance to Next Stage" to begin. ────');
-}
-
-function renderSimStages() {
-  const stageClasses = {canary:'stage-canary',early:'stage-early',general:'stage-general',full:'stage-full'};
-  document.getElementById('sim-stage-row').innerHTML = simState.stages.map((s,i) => {
-    const cls = i < simState.currentStage ? 'done' : i === simState.currentStage ? 'active-stage' : 'locked';
-    const statusEl = s.status === 'pending' ? '<span class="sim-stage-status status-pending">pending</span>'
-      : s.status === 'active' ? '<span class="sim-stage-status status-active">● deploying</span>'
-      : s.status === 'done' ? '<span class="sim-stage-status status-done">✓ complete</span>'
-      : '<span class="sim-stage-status status-blocked">✕ rolled back</span>';
-    return `<div class="sim-stage ${cls}">
-      <div class="sim-stage-label">${s.label}</div>
-      <div class="sim-stage-pct">${s.pct}%</div>
-      <div class="sim-stage-count">${s.deviceCount} devices</div>
-      ${statusEl}
-    </div>`;
+function renderSS(){
+  const sc={p:'sl',a:'sa',d:'sd',f:'sf'};const st={p:'st-p',a:'st-a',d:'st-d',f:'st-f'};const sl={p:'Pending',a:'Deploying...',d:'Complete',f:'Rolled back'};
+  document.getElementById('sim-stages').innerHTML=sim.stages.map((s,i)=>{
+    const eff=s.status!=='p'?sc[s.status]:i<sim.cur?'sd':i===sim.cur?'sa':'sl';
+    return`<div class="ss ${eff}"><div class="ss-lbl">${s.l}</div><div class="ss-pct">${s.p}%</div><div class="ss-cnt">${s.count} devices</div><div class="ss-st ${st[s.status]}">${sl[s.status]}</div></div>`;
   }).join('');
 }
-
-function advanceStage() {
-  if (!simState || simState.complete || simState.rolledBack) return;
-  simState.currentStage++;
-  const stage = simState.stages[simState.currentStage];
-  stage.status = 'active';
-  renderSimStages();
-
-  const errCount = Math.floor(stage.deviceCount * stage.errorRate / 100);
-  stage.errorsDetected = errCount;
-
-  simLog('info', `──── Stage ${simState.currentStage+1}: ${stage.label.toUpperCase()} ────`);
-  simLog('info', `Deploying v${currentPlan.targetFw} to ${stage.deviceCount} devices...`);
-
-  // Animate deployment
-  let deployed = 0;
-  const interval = setInterval(() => {
-    deployed += Math.ceil(stage.deviceCount / 8);
-    deployed = Math.min(deployed, stage.deviceCount);
-    const totalDeployed = simState.stages.slice(0, simState.currentStage).reduce((s,x) => s + x.deviceCount, 0) + deployed;
-    const totalNeed = currentPlan.needsUpdate.length;
-    renderSimMetrics(deployed, errCount, Math.round(totalDeployed/totalNeed*100));
-    document.getElementById('sim-progress').style.width = Math.round(totalDeployed/totalNeed*100) + '%';
-    if (deployed >= stage.deviceCount) {
-      clearInterval(interval);
-      finishStage(stage);
-    }
-  }, 180);
+function advance(){
+  if(!sim||sim.done||sim.rolled)return;
+  sim.cur++;const s=sim.stages[sim.cur];s.status='a';renderSS();
+  const errs=Math.floor(s.count*s.er/100);s.errs=errs;
+  simLog('i',`─── ${s.l.toUpperCase()} — deploying to ${s.count} devices`);
+  let dep=0;const iv=setInterval(()=>{
+    dep+=Math.ceil(s.count/8);dep=Math.min(dep,s.count);
+    const tot=sim.stages.slice(0,sim.cur).reduce((x,y)=>x+y.count,0)+dep;
+    const pct=Math.round(tot/plan.need.length*100);
+    setM(dep,errs,pct,s.trigger);document.getElementById('pf').style.width=pct+'%';
+    if(dep>=s.count){clearInterval(iv);finishS(s);}
+  },160);
 }
-
-function finishStage(stage) {
-  if (stage.errorsDetected > stage.rollbackTrigger) {
-    stage.status = 'blocked';
-    simState.rolledBack = true;
-    renderSimStages();
-    document.getElementById('advance-btn').disabled = true;
-    document.getElementById('rollback-btn').disabled = false;
-    const alert = document.getElementById('rollback-alert');
-    alert.textContent = `▲ ROLLBACK THRESHOLD EXCEEDED — ${stage.errorsDetected} errors detected (threshold: ${stage.rollbackTrigger}). Rollback recommended.`;
-    alert.classList.add('visible');
-    simLog('err', `ERROR RATE EXCEEDED: ${stage.errorsDetected} devices errored (threshold: ${stage.rollbackTrigger})`);
-    simLog('warn', `Rollback recommended for stage: ${stage.label}`);
-  } else {
-    stage.status = 'done';
-    renderSimStages();
-    simLog('ok', `${stage.label} complete — ${stage.errorsDetected} errors (within threshold of ${stage.rollbackTrigger})`);
-    if (stage.wait !== '—') simLog('info', `Waiting ${stage.wait} monitoring window before next stage...`);
-    if (simState.currentStage === simState.stages.length - 1) {
-      simState.complete = true;
-      document.getElementById('advance-btn').disabled = true;
-      simLog('ok', '──── Rollout COMPLETE. All stages passed. ────');
-    } else {
-      document.getElementById('rollback-btn').disabled = false;
-    }
+function finishS(s){
+  if(s.errs>s.trigger){
+    s.status='f';sim.rolled=true;renderSS();
+    document.getElementById('adv-btn').disabled=true;document.getElementById('rb-btn').disabled=false;
+    const al=document.getElementById('rba');al.textContent=`Rollback threshold exceeded — ${s.errs} errors detected (threshold: ${s.trigger}).`;al.classList.add('show');
+    simLog('e',`Threshold exceeded: ${s.errs} errors · limit ${s.trigger}`);simLog('w','Rollback recommended');
+  }else{
+    s.status='d';renderSS();simLog('o',`${s.l} complete — ${s.errs} errors (within threshold of ${s.trigger})`);
+    if(s.w!=='—')simLog('i',`Monitoring window: ${s.w}`);
+    if(sim.cur===sim.stages.length-1){sim.done=true;document.getElementById('adv-btn').disabled=true;simLog('o','─── Rollout complete');}
+    else document.getElementById('rb-btn').disabled=false;
   }
 }
+function doRb(){if(!sim)return;const s=sim.stages[sim.cur];s.status='f';sim.rolled=true;sim.done=true;renderSS();document.getElementById('adv-btn').disabled=true;document.getElementById('rb-btn').disabled=true;simLog('e',`Manual rollback — ${s.l}`);simLog('o','Fleet restored to prior firmware state');}
+function setM(dep,err,pct,trig){document.getElementById('sim-m').innerHTML=`<div class="sm"><div class="sm-v cv-blue">${dep}</div><div class="sm-l">Deployed</div></div><div class="sm"><div class="sm-v" style="color:${err>0?'var(--red)':'var(--green)'}">${err}</div><div class="sm-l">Errors</div></div><div class="sm"><div class="sm-v cv-blue">${pct}%</div><div class="sm-l">Fleet updated</div></div><div class="sm"><div class="sm-v cv-amber">${trig}</div><div class="sm-l">Rollback trigger</div></div>`;}
+function simLog(t,m){const el=document.getElementById('slog');const ts=new Date().toLocaleTimeString('en-US',{hour12:false});const cls={i:'li',o:'lo',w:'lw',e:'le'}[t]||'li';el.innerHTML+=`<div><span class="lt">${ts}</span>  <span class="${cls}">${m}</span></div>`;el.scrollTop=el.scrollHeight;}
 
-function triggerRollback() {
-  if (!simState) return;
-  const stage = simState.stages[simState.currentStage];
-  stage.status = 'blocked';
-  simState.rolledBack = true;
-  simState.complete = true;
-  renderSimStages();
-  document.getElementById('advance-btn').disabled = true;
-  document.getElementById('rollback-btn').disabled = true;
-  simLog('err', `MANUAL ROLLBACK initiated for stage: ${stage.label}`);
-  simLog('warn', `Rolling back ${stage.deviceCount} devices to previous firmware...`);
-  simLog('ok', `Rollback complete. Fleet restored to prior state.`);
-}
+function showView(id,el){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('view-'+id).classList.add('active');el.classList.add('active');}
 
-function renderSimMetrics(deployed, errors, pct) {
-  const stage = simState && simState.currentStage >= 0 ? simState.stages[simState.currentStage] : null;
-  document.getElementById('sim-metrics').innerHTML = `
-    <div class="sim-metric"><div class="sim-metric-val" style="color:var(--accent)">${deployed}</div><div class="sim-metric-label">Deployed</div></div>
-    <div class="sim-metric"><div class="sim-metric-val" style="color:${errors>0?'var(--danger)':'var(--success)'}">${errors}</div><div class="sim-metric-label">Errors</div></div>
-    <div class="sim-metric"><div class="sim-metric-val" style="color:var(--accent2)">${pct}%</div><div class="sim-metric-label">Fleet Updated</div></div>
-    <div class="sim-metric"><div class="sim-metric-val" style="color:var(--warn)">${stage?stage.rollbackTrigger:'—'}</div><div class="sim-metric-label">Rollback Trigger</div></div>
-  `;
-}
-
-function simLog(type, msg) {
-  const log = document.getElementById('sim-log');
-  const ts = new Date().toLocaleTimeString('en-US',{hour12:false});
-  log.innerHTML += `<div class="log-line"><span class="ts">[${ts}]</span> <span class="${type}">${msg}</span></div>`;
-  log.scrollTop = log.scrollHeight;
-}
-
-// ════════════════════════════════════════════════
-// NAV
-// ════════════════════════════════════════════════
-
-function showView(id, el) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('view-' + id).classList.add('active');
-  el.classList.add('active');
-}
-
-// ════════════════════════════════════════════════
-// EMBEDDED DEMO (fallback for file:// protocol)
-// ════════════════════════════════════════════════
-
-function getEmbeddedDemo() {
-  const raw = `device_id,firmware_version,region,last_seen,device_type,customer_tier,battery_pct,signal_strength,error_code,install_location
+function demo(){return`device_id,firmware_version,region,last_seen,device_type,customer_tier,battery_pct,signal_strength,error_code,install_location
 EDG-1001,2.3.1,us-east,2026-03-24,edge-cam-pro,enterprise,94,strong,none,Building A Floor 3
 EDG-1002,2.3.1,us-east,2026-03-24,edge-cam-pro,enterprise,88,strong,none,Building A Floor 2
 EDG-1003,2.2.0,us-east,2026-03-23,edge-cam-lite,standard,76,strong,none,Lobby East
@@ -949,9 +561,7 @@ EDG-3006,2.3.1,ap-south,2026-03-24,edge-cam-pro,enterprise,88,strong,none,Seoul 
 EDG-3007,2.2.0,ap-south,2026-03-22,edge-cam-lite,standard,72,moderate,none,Bangalore Campus
 EDG-3008,2.0.8,ap-south,2026-02-20,edge-cam-pro,enterprise,12,none,ERR_OFFLINE,Remote AP-7
 EDG-3009,2.3.1,ap-south,2026-03-24,edge-cam-lite,standard,82,strong,none,KL Branch
-EDG-3010,2.2.0,ap-south,2026-03-21,edge-cam-pro,enterprise,76,moderate,none,Hong Kong Office`;
-  return parseCSV(raw);
-}
+EDG-3010,2.2.0,ap-south,2026-03-21,edge-cam-pro,enterprise,76,moderate,none,Hong Kong Office`;}
 </script>
 </body>
 </html>
