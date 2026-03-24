@@ -1,0 +1,121 @@
+device_id,firmware_version,region,last_seen,device_type,customer_tier,battery_pct,signal_strength,error_code,install_location
+EDG-1001,2.3.1,us-east,2026-03-24,edge-cam-pro,enterprise,94,strong,none,Building A - Floor 3
+EDG-1002,2.3.1,us-east,2026-03-24,edge-cam-pro,enterprise,88,strong,none,Building A - Floor 2
+EDG-1003,2.2.0,us-east,2026-03-23,edge-cam-lite,standard,76,strong,none,Lobby East
+EDG-1004,2.3.1,us-east,2026-03-24,edge-cam-pro,enterprise,91,strong,none,Building B - Floor 1
+EDG-1005,2.1.4,us-east,2026-03-20,edge-cam-lite,standard,63,weak,ERR_CONN,Parking Level 1
+EDG-1006,2.3.1,us-east,2026-03-24,edge-sensor-v2,standard,82,strong,none,Server Room A
+EDG-1007,2.2.0,us-east,2026-03-22,edge-cam-pro,enterprise,79,moderate,none,Conference Room 4
+EDG-1008,2.3.1,us-east,2026-03-24,edge-cam-lite,standard,95,strong,none,Cafeteria
+EDG-1009,2.1.4,us-east,2026-03-15,edge-cam-pro,enterprise,44,weak,ERR_TIMEOUT,Building C - Floor 5
+EDG-1010,2.3.1,us-east,2026-03-24,edge-sensor-v2,standard,87,strong,none,Data Center Row B
+EDG-1011,2.2.0,us-east,2026-03-23,edge-cam-lite,standard,72,moderate,none,Stairwell North
+EDG-1012,2.3.1,us-east,2026-03-24,edge-cam-pro,enterprise,90,strong,none,Executive Floor
+EDG-1013,2.0.8,us-east,2026-03-08,edge-cam-pro,enterprise,31,weak,ERR_BOOT,Loading Dock
+EDG-1014,2.3.1,us-east,2026-03-24,edge-cam-lite,standard,85,strong,none,Reception
+EDG-1015,2.2.0,us-east,2026-03-21,edge-sensor-v2,standard,68,moderate,none,HVAC Room
+EDG-1016,2.3.1,us-west,2026-03-24,edge-cam-pro,enterprise,93,strong,none,West Campus Gate
+EDG-1017,2.3.1,us-west,2026-03-24,edge-cam-lite,standard,88,strong,none,Warehouse Floor A
+EDG-1018,2.2.0,us-west,2026-03-23,edge-cam-pro,enterprise,75,strong,none,Warehouse Floor B
+EDG-1019,2.3.1,us-west,2026-03-24,edge-sensor-v2,standard,91,strong,none,Cold Storage 1
+EDG-1020,2.1.4,us-west,2026-03-17,edge-cam-lite,standard,55,weak,ERR_CONN,Shipping Bay 3
+EDG-1021,2.3.1,us-west,2026-03-24,edge-cam-pro,enterprise,86,strong,none,Security Station
+EDG-1022,2.2.0,us-west,2026-03-22,edge-cam-lite,standard,70,moderate,none,Break Room West
+EDG-1023,2.3.1,us-west,2026-03-24,edge-sensor-v2,standard,94,strong,none,Power Room
+EDG-1024,2.0.8,us-west,2026-03-05,edge-cam-pro,enterprise,22,none,ERR_OFFLINE,Remote Gate B
+EDG-1025,2.3.1,us-west,2026-03-24,edge-cam-lite,standard,81,strong,none,Lobby West
+EDG-1026,2.2.0,us-west,2026-03-23,edge-cam-pro,enterprise,77,strong,none,IT Closet 2
+EDG-1027,2.3.1,us-west,2026-03-24,edge-cam-lite,standard,89,strong,none,Gym
+EDG-1028,2.1.4,us-west,2026-03-19,edge-sensor-v2,standard,60,weak,ERR_TIMEOUT,Roof Sensor A
+EDG-1029,2.3.1,us-west,2026-03-24,edge-cam-pro,enterprise,92,strong,none,Command Center
+EDG-1030,2.2.0,us-west,2026-03-20,edge-cam-lite,standard,66,moderate,none,Mailroom
+EDG-2001,2.3.1,eu-west,2026-03-24,edge-cam-pro,enterprise,95,strong,none,Frankfurt HQ Floor 1
+EDG-2002,2.3.1,eu-west,2026-03-24,edge-cam-lite,standard,83,strong,none,Frankfurt HQ Lobby
+EDG-2003,2.2.0,eu-west,2026-03-23,edge-cam-pro,enterprise,78,strong,none,Amsterdam Office
+EDG-2004,2.3.1,eu-west,2026-03-24,edge-sensor-v2,standard,90,strong,none,London Data Center
+EDG-2005,2.1.4,eu-west,2026-03-16,edge-cam-lite,standard,51,weak,ERR_CONN,Paris Site B
+EDG-2006,2.3.1,eu-west,2026-03-24,edge-cam-pro,enterprise,87,strong,none,Dublin Colocation
+EDG-2007,2.2.0,eu-west,2026-03-22,edge-cam-lite,standard,73,moderate,none,Madrid Office
+EDG-2008,2.3.1,eu-west,2026-03-24,edge-sensor-v2,standard,92,strong,none,Berlin Lab
+EDG-2009,2.0.8,eu-west,2026-02-28,edge-cam-pro,enterprise,18,none,ERR_OFFLINE,Remote Site EU-4
+EDG-2010,2.3.1,eu-west,2026-03-24,edge-cam-lite,standard,86,strong,none,Warsaw Office
+EDG-2011,2.2.0,eu-west,2026-03-21,edge-cam-pro,enterprise,74,moderate,none,Vienna Branch
+EDG-2012,2.3.1,eu-west,2026-03-24,edge-sensor-v2,standard,93,strong,none,Stockholm Hub
+EDG-2013,2.1.4,eu-west,2026-03-14,edge-cam-lite,standard,48,weak,ERR_TIMEOUT,Brussels Depot
+EDG-2014,2.3.1,eu-west,2026-03-24,edge-cam-pro,enterprise,89,strong,none,Zurich Office
+EDG-2015,2.2.0,eu-west,2026-03-23,edge-cam-lite,standard,71,moderate,none,Copenhagen Site
+EDG-2016,2.3.1,ap-south,2026-03-24,edge-cam-pro,enterprise,94,strong,none,Singapore HQ
+EDG-2017,2.3.1,ap-south,2026-03-24,edge-cam-lite,standard,84,strong,none,Mumbai Office
+EDG-2018,2.2.0,ap-south,2026-03-23,edge-cam-pro,enterprise,79,strong,none,Tokyo Branch
+EDG-2019,2.3.1,ap-south,2026-03-24,edge-sensor-v2,standard,91,strong,none,Sydney Data Center
+EDG-2020,2.1.4,ap-south,2026-03-18,edge-cam-lite,standard,57,weak,ERR_CONN,Jakarta Site
+EDG-2021,2.3.1,ap-south,2026-03-24,edge-cam-pro,enterprise,88,strong,none,Seoul Office
+EDG-2022,2.2.0,ap-south,2026-03-22,edge-cam-lite,standard,72,moderate,none,Bangalore Campus
+EDG-2023,2.3.1,ap-south,2026-03-24,edge-sensor-v2,standard,96,strong,none,Taipei Lab
+EDG-2024,2.0.8,ap-south,2026-02-20,edge-cam-pro,enterprise,12,none,ERR_OFFLINE,Remote Island AP-7
+EDG-2025,2.3.1,ap-south,2026-03-24,edge-cam-lite,standard,82,strong,none,Kuala Lumpur Branch
+EDG-2026,2.2.0,ap-south,2026-03-21,edge-cam-pro,enterprise,76,moderate,none,Hong Kong Office
+EDG-2027,2.3.1,ap-south,2026-03-24,edge-cam-lite,standard,90,strong,none,Bangkok Site
+EDG-2028,2.1.4,ap-south,2026-03-13,edge-sensor-v2,standard,43,weak,ERR_TIMEOUT,Chennai Depot
+EDG-2029,2.3.1,ap-south,2026-03-24,edge-cam-pro,enterprise,93,strong,none,Beijing Office
+EDG-2030,2.2.0,ap-south,2026-03-20,edge-cam-lite,standard,67,moderate,none,Manila Branch
+EDG-3001,2.3.1,us-central,2026-03-24,edge-cam-pro,enterprise,91,strong,none,Chicago HQ Floor 4
+EDG-3002,2.3.1,us-central,2026-03-24,edge-cam-lite,standard,85,strong,none,Chicago HQ Lobby
+EDG-3003,2.2.0,us-central,2026-03-23,edge-cam-pro,enterprise,77,strong,none,Detroit Plant Floor
+EDG-3004,2.3.1,us-central,2026-03-24,edge-sensor-v2,standard,89,strong,none,Indianapolis Warehouse
+EDG-3005,2.1.4,us-central,2026-03-17,edge-cam-lite,standard,54,weak,ERR_CONN,Milwaukee Site B
+EDG-3006,2.3.1,us-central,2026-03-24,edge-cam-pro,enterprise,88,strong,none,Minneapolis Office
+EDG-3007,2.2.0,us-central,2026-03-22,edge-cam-lite,standard,71,moderate,none,St Louis Branch
+EDG-3008,2.3.1,us-central,2026-03-24,edge-sensor-v2,standard,94,strong,none,Kansas City Hub
+EDG-3009,2.0.8,us-central,2026-03-03,edge-cam-pro,enterprise,27,none,ERR_BOOT,Remote Midwest M-2
+EDG-3010,2.3.1,us-central,2026-03-24,edge-cam-lite,standard,87,strong,none,Omaha Office
+EDG-3011,2.2.0,us-central,2026-03-21,edge-cam-pro,enterprise,73,moderate,none,Columbus Campus
+EDG-3012,2.3.1,us-central,2026-03-24,edge-sensor-v2,standard,92,strong,none,Cleveland Plant
+EDG-3013,2.1.4,us-central,2026-03-12,edge-cam-lite,standard,46,weak,ERR_TIMEOUT,Louisville Depot
+EDG-3014,2.3.1,us-central,2026-03-24,edge-cam-pro,enterprise,90,strong,none,Nashville Office
+EDG-3015,2.2.0,us-central,2026-03-23,edge-cam-lite,standard,69,moderate,none,Memphis Site
+EDG-3016,2.3.1,us-south,2026-03-24,edge-cam-pro,enterprise,93,strong,none,Dallas HQ Tower
+EDG-3017,2.3.1,us-south,2026-03-24,edge-cam-lite,standard,86,strong,none,Houston Plant A
+EDG-3018,2.2.0,us-south,2026-03-23,edge-cam-pro,enterprise,78,strong,none,Austin Campus
+EDG-3019,2.3.1,us-south,2026-03-24,edge-sensor-v2,standard,92,strong,none,San Antonio Depot
+EDG-3020,2.1.4,us-south,2026-03-16,edge-cam-lite,standard,52,weak,ERR_CONN,New Orleans Site
+EDG-3021,2.3.1,us-south,2026-03-24,edge-cam-pro,enterprise,87,strong,none,Atlanta Office
+EDG-3022,2.2.0,us-south,2026-03-22,edge-cam-lite,standard,70,moderate,none,Miami Branch
+EDG-3023,2.3.1,us-south,2026-03-24,edge-sensor-v2,standard,95,strong,none,Tampa Hub
+EDG-3024,2.0.8,us-south,2026-02-15,edge-cam-pro,enterprise,9,none,ERR_OFFLINE,Remote South S-3
+EDG-3025,2.3.1,us-south,2026-03-24,edge-cam-lite,standard,83,strong,none,Charlotte Office
+EDG-3026,2.2.0,us-south,2026-03-21,edge-cam-pro,enterprise,76,moderate,none,Raleigh Campus
+EDG-3027,2.3.1,us-south,2026-03-24,edge-cam-lite,standard,91,strong,none,Richmond Site
+EDG-3028,2.1.4,us-south,2026-03-11,edge-sensor-v2,standard,41,weak,ERR_TIMEOUT,Jacksonville Depot
+EDG-3029,2.3.1,us-south,2026-03-24,edge-cam-pro,enterprise,94,strong,none,Birmingham Office
+EDG-3030,2.2.0,us-south,2026-03-19,edge-cam-lite,standard,65,moderate,none,Memphis Branch
+EDG-4001,2.3.1,ca-central,2026-03-24,edge-cam-pro,enterprise,92,strong,none,Toronto HQ
+EDG-4002,2.3.1,ca-central,2026-03-24,edge-cam-lite,standard,84,strong,none,Vancouver Office
+EDG-4003,2.2.0,ca-central,2026-03-23,edge-cam-pro,enterprise,77,strong,none,Montreal Campus
+EDG-4004,2.3.1,ca-central,2026-03-24,edge-sensor-v2,standard,90,strong,none,Calgary Plant
+EDG-4005,2.1.4,ca-central,2026-03-15,edge-cam-lite,standard,53,weak,ERR_CONN,Remote North CA-1
+EDG-4006,2.3.1,ca-central,2026-03-24,edge-cam-pro,enterprise,89,strong,none,Ottawa Office
+EDG-4007,2.2.0,ca-central,2026-03-22,edge-cam-lite,standard,72,moderate,none,Edmonton Site
+EDG-4008,2.3.1,ca-central,2026-03-24,edge-sensor-v2,standard,93,strong,none,Winnipeg Hub
+EDG-4009,2.0.8,ca-central,2026-02-10,edge-cam-pro,enterprise,15,none,ERR_OFFLINE,Remote Arctic CA-9
+EDG-4010,2.3.1,ca-central,2026-03-24,edge-cam-lite,standard,86,strong,none,Quebec City Branch
+EDG-4011,2.2.0,ca-central,2026-03-21,edge-cam-pro,enterprise,74,moderate,none,Hamilton Campus
+EDG-4012,2.3.1,ca-central,2026-03-24,edge-sensor-v2,standard,91,strong,none,London ON Plant
+EDG-4013,2.1.4,ca-central,2026-03-10,edge-cam-lite,standard,45,weak,ERR_TIMEOUT,Kelowna Depot
+EDG-4014,2.3.1,ca-central,2026-03-24,edge-cam-pro,enterprise,88,strong,none,Victoria Office
+EDG-4015,2.2.0,ca-central,2026-03-20,edge-cam-lite,standard,67,moderate,none,Saskatoon Site
+EDG-4016,2.3.1,latam,2026-03-24,edge-cam-pro,enterprise,90,strong,none,Sao Paulo HQ
+EDG-4017,2.3.1,latam,2026-03-24,edge-cam-lite,standard,82,strong,none,Mexico City Office
+EDG-4018,2.2.0,latam,2026-03-23,edge-cam-pro,enterprise,75,strong,none,Buenos Aires Branch
+EDG-4019,2.3.1,latam,2026-03-24,edge-sensor-v2,standard,88,strong,none,Bogota Site
+EDG-4020,2.1.4,latam,2026-03-14,edge-cam-lite,standard,49,weak,ERR_CONN,Lima Depot
+EDG-4021,2.3.1,latam,2026-03-24,edge-cam-pro,enterprise,86,strong,none,Santiago Office
+EDG-4022,2.2.0,latam,2026-03-21,edge-cam-lite,standard,69,moderate,none,Monterrey Plant
+EDG-4023,2.3.1,latam,2026-03-24,edge-sensor-v2,standard,94,strong,none,Rio de Janeiro Hub
+EDG-4024,2.0.8,latam,2026-01-30,edge-cam-pro,enterprise,8,none,ERR_OFFLINE,Remote LATAM L-6
+EDG-4025,2.3.1,latam,2026-03-24,edge-cam-lite,standard,80,strong,none,Guadalajara Branch
+EDG-4026,2.2.0,latam,2026-03-22,edge-cam-pro,enterprise,73,moderate,none,Medellin Campus
+EDG-4027,2.3.1,latam,2026-03-24,edge-cam-lite,standard,89,strong,none,Quito Office
+EDG-4028,2.1.4,latam,2026-03-09,edge-sensor-v2,standard,40,weak,ERR_TIMEOUT,Caracas Depot
+EDG-4029,2.3.1,latam,2026-03-24,edge-cam-pro,enterprise,92,strong,none,Brasilia Office
+EDG-4030,2.2.0,latam,2026-03-19,edge-cam-lite,standard,64,moderate,none,Montevideo Site
