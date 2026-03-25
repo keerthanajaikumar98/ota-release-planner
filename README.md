@@ -1,4 +1,6 @@
-# ota-release-planner
+# OTA Release Planner
+
+**[→ Live Demo](https://keerthanajaikumar98.github.io/ota-release-planner/)**
 
 A CLI tool that generates staged OTA firmware rollout plans from a device inventory CSV.
 
